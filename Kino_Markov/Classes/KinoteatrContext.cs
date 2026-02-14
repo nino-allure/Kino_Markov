@@ -271,5 +271,120 @@ namespace Kino_Markov.Classes
 
             return list;
         }
+        public void AddSoldTicket(int afishaId, int quantity, int totalPrice)
+        {
+            MySqlConnection conn = null;
+            try
+            {
+                conn = connection.OpenConnection();
+                string sql = @"INSERT INTO sold_tickets (afisha_id, quantity, total_price, purchase_date) 
+                       VALUES (@afishaId, @quantity, @totalPrice, @purchaseDate)";
+
+                MySqlCommand cmd = new MySqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@afishaId", afishaId);
+                cmd.Parameters.AddWithValue("@quantity", quantity);
+                cmd.Parameters.AddWithValue("@totalPrice", totalPrice);
+                cmd.Parameters.AddWithValue("@purchaseDate", DateTime.Now);
+
+                cmd.ExecuteNonQuery();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Ошибка при сохранении продажи: {ex.Message}");
+            }
+            finally
+            {
+                connection.CloseConnection(conn);
+            }
+        }
+
+        // Получить все проданные билеты
+        public List<SoldTicket> GetSoldTickets()
+        {
+            List<SoldTicket> list = new List<SoldTicket>();
+            MySqlConnection conn = null;
+            MySqlDataReader reader = null;
+
+            try
+            {
+                conn = connection.OpenConnection();
+                string sql = @"SELECT st.*, a.name as film_name, a.time as film_time, k.name as kinoteatr_name
+                      FROM sold_tickets st
+                      LEFT JOIN afisha a ON st.afisha_id = a.id
+                      LEFT JOIN kinoteatr k ON a.id_kinoteatr = k.id
+                      ORDER BY st.purchase_date DESC";
+
+                reader = connection.Query(sql, conn);
+
+                while (reader.Read())
+                {
+                    SoldTicket ticket = new SoldTicket
+                    {
+                        id = reader.GetInt32("id"),
+                        afisha_id = reader.GetInt32("afisha_id"),
+                        quantity = reader.GetInt32("quantity"),
+                        total_price = reader.GetInt32("total_price"),
+                        purchase_date = reader.GetDateTime("purchase_date")
+                    };
+
+                    if (!reader.IsDBNull(reader.GetOrdinal("film_name")))
+                        ticket.FilmName = reader.GetString("film_name");
+
+                    if (!reader.IsDBNull(reader.GetOrdinal("kinoteatr_name")))
+                        ticket.KinoteatrName = reader.GetString("kinoteatr_name");
+
+                    if (!reader.IsDBNull(reader.GetOrdinal("film_time")))
+                        ticket.FilmTime = reader.GetDateTime("film_time");
+
+                    list.Add(ticket);
+                }
+            }
+            finally
+            {
+                reader?.Close();
+                connection.CloseConnection(conn);
+            }
+
+            return list;
+        }
+
+        // Получить статистику по фильму
+        public Dictionary<string, object> GetFilmStatistics(int afishaId)
+        {
+            Dictionary<string, object> stats = new Dictionary<string, object>();
+            MySqlConnection conn = null;
+            MySqlDataReader reader = null;
+
+            try
+            {
+                conn = connection.OpenConnection();
+
+                // Общее количество проданных билетов и сумма
+                string sql = @"SELECT SUM(quantity) as total_tickets, SUM(total_price) as total_revenue 
+                      FROM sold_tickets 
+                      WHERE afisha_id = @afishaId";
+
+                MySqlCommand cmd = new MySqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@afishaId", afishaId);
+                reader = cmd.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    stats["total_tickets"] = reader.IsDBNull(0) ? 0 : reader.GetInt32(0);
+                    stats["total_revenue"] = reader.IsDBNull(1) ? 0 : reader.GetInt32(1);
+                }
+                reader.Close();
+
+                // Количество покупок
+                cmd.CommandText = "SELECT COUNT(*) FROM sold_tickets WHERE afisha_id = @afishaId";
+                stats["purchases_count"] = Convert.ToInt32(cmd.ExecuteScalar());
+
+                return stats;
+            }
+            finally
+            {
+                connection.CloseConnection(conn);
+            }
+        }
     }
 }

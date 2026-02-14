@@ -107,6 +107,7 @@
     <Compile Include="EditWindow.xaml.cs">
       <DependentUpon>EditWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Model\SoldTickets.cs" />
     <Compile Include="TicketWindow.xaml.cs">
       <DependentUpon>TicketWindow.xaml</DependentUpon>
     </Compile>

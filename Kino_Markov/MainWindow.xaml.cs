@@ -207,10 +207,12 @@ namespace Kino_Markov
                 return;
             }
 
-            var a = (Afisha)dgAfisha.SelectedItem;
-            var wnd = new TicketWindow(a.KinoteatrName, a.name, a.time, a.price);
+            Afisha a = (Afisha)dgAfisha.SelectedItem;
+            TicketWindow wnd = new TicketWindow(a.KinoteatrName, a.name, a.time, a.price, a.id);
             wnd.Owner = this;
             wnd.ShowDialog();
+
+            // После покупки можно обновить статистику, если нужно
         }
 
         // ФИЛЬТР КИНОТЕАТРОВ
