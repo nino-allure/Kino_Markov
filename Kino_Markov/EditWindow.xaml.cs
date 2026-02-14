@@ -1,19 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 using Kino_Markov.Model;
-using Mysqlx.Crud;
-using System.Xml.Linq;
 
 namespace Kino_Markov
 {
@@ -42,7 +30,7 @@ namespace Kino_Markov
                 lblPrice.Visibility = Visibility.Collapsed;
                 txtPrice.Visibility = Visibility.Collapsed;
             }
-            else if (mode == "afisha")
+            else
             {
                 Title = "Афиша";
                 lblZal.Visibility = Visibility.Collapsed;
@@ -53,13 +41,15 @@ namespace Kino_Markov
                 if (kinoteatrs != null)
                 {
                     cmbKinoteatr.ItemsSource = kinoteatrs;
+                    cmbKinoteatr.DisplayMemberPath = "name";
+                    cmbKinoteatr.SelectedValuePath = "id";
                 }
             }
         }
 
         private void btnSave_Click(object sender, RoutedEventArgs e)
         {
-            if (lblZal.Visibility == Visibility.Visible) // Кинотеатр
+            if (lblZal.Visibility == Visibility.Visible)
             {
                 if (string.IsNullOrEmpty(txtName.Text) ||
                     string.IsNullOrEmpty(txtCountZal.Text) ||
@@ -69,10 +59,9 @@ namespace Kino_Markov
                     return;
                 }
 
-                if (!int.TryParse(txtCountZal.Text, out int zal) ||
-                    !int.TryParse(txtCount.Text, out int mest))
+                if (!int.TryParse(txtCountZal.Text, out int zal) || !int.TryParse(txtCount.Text, out int mest))
                 {
-                    MessageBox.Show("Залы и места должны быть числами!");
+                    MessageBox.Show("Введите числа!");
                     return;
                 }
 
@@ -80,7 +69,7 @@ namespace Kino_Markov
                 CountZal = zal;
                 Count = mest;
             }
-            else // Афиша
+            else
             {
                 if (string.IsNullOrEmpty(txtName.Text) ||
                     cmbKinoteatr.SelectedItem == null ||
@@ -93,11 +82,10 @@ namespace Kino_Markov
 
                 if (!int.TryParse(txtPrice.Text, out int price))
                 {
-                    MessageBox.Show("Цена должна быть числом!");
+                    MessageBox.Show("Введите число!");
                     return;
                 }
 
-                // Парсим время
                 string[] timeParts = txtTime.Text.Split(':');
                 int hour = 12, minute = 0;
                 if (timeParts.Length == 2)

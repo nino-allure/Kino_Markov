@@ -62,7 +62,7 @@ namespace Kino_Markov
         // КИНОТЕАТРЫ - ДОБАВИТЬ
         private void btnKinoAdd_Click(object sender, RoutedEventArgs e)
         {
-            EditWindow wnd = new EditWindow("kinoteatr");
+            var wnd = new EditWindow("kinoteatr");
             wnd.Owner = this;
             wnd.ShowDialog();
 
@@ -83,8 +83,8 @@ namespace Kino_Markov
                 return;
             }
 
-            Kinoteatr k = (Kinoteatr)dgKino.SelectedItem;
-            EditWindow wnd = new EditWindow("kinoteatr");
+            var k = (Kinoteatr)dgKino.SelectedItem;
+            var wnd = new EditWindow("kinoteatr");
             wnd.Owner = this;
             wnd.txtName.Text = k.name;
             wnd.txtCountZal.Text = k.countzal.ToString();
@@ -109,7 +109,7 @@ namespace Kino_Markov
                 return;
             }
 
-            Kinoteatr k = (Kinoteatr)dgKino.SelectedItem;
+            var k = (Kinoteatr)dgKino.SelectedItem;
             if (MessageBox.Show($"Удалить {k.name}?", "Подтверждение", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
             {
                 db.DeleteKinoteatr(k.id);
@@ -134,7 +134,7 @@ namespace Kino_Markov
                 return;
             }
 
-            EditWindow wnd = new EditWindow("afisha", allKino);
+            var wnd = new EditWindow("afisha", allKino);
             wnd.Owner = this;
             wnd.dpDate.SelectedDate = DateTime.Now;
             wnd.ShowDialog();
@@ -156,8 +156,8 @@ namespace Kino_Markov
                 return;
             }
 
-            Afisha a = (Afisha)dgAfisha.SelectedItem;
-            EditWindow wnd = new EditWindow("afisha", allKino);
+            var a = (Afisha)dgAfisha.SelectedItem;
+            var wnd = new EditWindow("afisha", allKino);
             wnd.Owner = this;
             wnd.txtName.Text = a.name;
             wnd.cmbKinoteatr.SelectedValue = a.idkinoteatr;
@@ -183,7 +183,7 @@ namespace Kino_Markov
                 return;
             }
 
-            Afisha a = (Afisha)dgAfisha.SelectedItem;
+            var a = (Afisha)dgAfisha.SelectedItem;
             if (MessageBox.Show($"Удалить сеанс {a.name}?", "Подтверждение", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
             {
                 db.DeleteAfisha(a.id);
@@ -207,8 +207,8 @@ namespace Kino_Markov
                 return;
             }
 
-            Afisha a = (Afisha)dgAfisha.SelectedItem;
-            TicketWindow wnd = new TicketWindow(a.KinoteatrName, a.name, a.time, a.price);
+            var a = (Afisha)dgAfisha.SelectedItem;
+            var wnd = new TicketWindow(a.KinoteatrName, a.name, a.time, a.price);
             wnd.Owner = this;
             wnd.ShowDialog();
         }
@@ -252,16 +252,32 @@ namespace Kino_Markov
         // ФИЛЬТР АФИШИ
         private void btnFilterAfisha_Click(object sender, RoutedEventArgs e)
         {
-            int? idKino = filterAfishaKino.SelectedValue as int?;
-            string film = filterAfishaFilm.Text;
-            DateTime? dateFrom = filterAfishaDateFrom.SelectedDate;
-            DateTime? dateTo = filterAfishaDateTo.SelectedDate;
-            int? priceFrom = string.IsNullOrEmpty(filterAfishaPriceFrom.Text) ? null : int.Parse(filterAfishaPriceFrom.Text);
-            int? priceTo = string.IsNullOrEmpty(filterAfishaPriceTo.Text) ? null : int.Parse(filterAfishaPriceTo.Text);
+            try
+            {
+                int? idKino = filterAfishaKino.SelectedValue as int?;
+                string film = filterAfishaFilm.Text;
+                DateTime? dateFrom = filterAfishaDateFrom.SelectedDate;
+                DateTime? dateTo = filterAfishaDateTo.SelectedDate;
 
-            var filtered = db.FilterAfisha(idKino, film, dateFrom, dateTo, priceFrom, priceTo);
-            dgAfisha.ItemsSource = filtered;
-            txtStatus.Text = $"Найдено {filtered.Count} сеансов";
+                int? priceFrom = null;
+                int? priceTo = null;
+
+                if (!string.IsNullOrEmpty(filterAfishaPriceFrom.Text) &&
+                    int.TryParse(filterAfishaPriceFrom.Text, out int pFrom))
+                    priceFrom = pFrom;
+
+                if (!string.IsNullOrEmpty(filterAfishaPriceTo.Text) &&
+                    int.TryParse(filterAfishaPriceTo.Text, out int pTo))
+                    priceTo = pTo;
+
+                var filtered = db.FilterAfisha(idKino, film, dateFrom, dateTo, priceFrom, priceTo);
+                dgAfisha.ItemsSource = filtered;
+                txtStatus.Text = $"Найдено {filtered.Count} сеансов";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка фильтрации: {ex.Message}");
+            }
         }
 
         // СБРОС ФИЛЬТРА АФИШИ

@@ -15,19 +15,19 @@
 
         <!-- МЕНЮ -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Background="LightGray">
-            <Button x:Name="btnKinoAdd" Content="+ Кинотеатр" Width="100" Margin="2" Click="btnKinoAdd_Click"/>
-            <Button x:Name="btnKinoEdit" Content="✎ Кинотеатр" Width="100" Margin="2" Click="btnKinoEdit_Click"/>
-            <Button x:Name="btnKinoDel" Content="✖ Кинотеатр" Width="100" Margin="2" Click="btnKinoDel_Click"/>
-            <Button x:Name="btnKinoRefresh" Content="⟳ Кинотеатр" Width="100" Margin="2" Click="btnKinoRefresh_Click"/>
+            <Button x:Name="btnKinoAdd" Content="Добавить К" Width="100" Margin="2" Click="btnKinoAdd_Click"/>
+            <Button x:Name="btnKinoEdit" Content="Редактировать К" Width="100" Margin="2" Click="btnKinoEdit_Click"/>
+            <Button x:Name="btnKinoDel" Content="Удалить К" Width="100" Margin="2" Click="btnKinoDel_Click"/>
+            <Button x:Name="btnKinoRefresh" Content="Обноваит К" Width="100" Margin="2" Click="btnKinoRefresh_Click"/>
 
             <Separator Width="20"/>
 
-            <Button x:Name="btnAfishaAdd" Content="+ Афиша" Width="100" Margin="2" Click="btnAfishaAdd_Click"/>
-            <Button x:Name="btnAfishaEdit" Content="✎ Афиша" Width="100" Margin="2" Click="btnAfishaEdit_Click"/>
-            <Button x:Name="btnAfishaDel" Content="✖ Афиша" Width="100" Margin="2" Click="btnAfishaDel_Click"/>
-            <Button x:Name="btnAfishaRefresh" Content="⟳ Афиша" Width="100" Margin="2" Click="btnAfishaRefresh_Click"/>
+            <Button x:Name="btnAfishaAdd" Content="Добавить А" Width="100" Margin="2" Click="btnAfishaAdd_Click"/>
+            <Button x:Name="btnAfishaEdit" Content="Редактировать А" Width="100" Margin="2" Click="btnAfishaEdit_Click"/>
+            <Button x:Name="btnAfishaDel" Content="Удалить А" Width="100" Margin="2" Click="btnAfishaDel_Click"/>
+            <Button x:Name="btnAfishaRefresh" Content="Обновить А" Width="100" Margin="2" Click="btnAfishaRefresh_Click"/>
 
-            <Button x:Name="btnBuyTicket" Content="🎫 Купить билет" Width="100" Margin="2" Background="LightGreen" Click="btnBuyTicket_Click"/>
+            <Button x:Name="btnBuyTicket" Content="Купить билет" Width="100" Margin="2" Background="LightGreen" Click="btnBuyTicket_Click"/>
         </StackPanel>
 
         <!-- ОСНОВНОЙ КОНТЕНТ -->
